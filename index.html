@@ -385,36 +385,29 @@
 </script>
   <script>
     if (!window.Capacitor?.isNativePlatform?.() && "serviceWorker" in navigator) {
-      let reloadingForWorkerUpdate = false;
-
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (reloadingForWorkerUpdate) return;
-        reloadingForWorkerUpdate = true;
-        window.location.reload();
-      });
-
+      // Register/update the worker without ever forcing the current document
+      // to reload. A newly installed worker waits until the old app session
+      // is closed; the next normal launch receives the updated app shell.
       window.addEventListener("load", async () => {
         try {
-          const registration = await navigator.serviceWorker.register("./sw.js?v=201", {
+          const registration = await navigator.serviceWorker.register("./sw.js?v=20261129-stable-session", {
             scope: "./",
             updateViaCache: "none"
           });
           await registration.update();
 
-          // Installed PWAs may stay open for long periods. Recheck for updates
-          // whenever the app returns to the foreground.
-          document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === "visible") {
-              registration.update().catch(error => {
-                console.warn("Cute Bunny update check failed.", error);
-              });
-            }
-          });
-          window.addEventListener("focus", () => {
+          // Avoid repeated update checks during animation-heavy foreground
+          // activity. Check at most once every six hours per open session.
+          let lastUpdateCheck = Date.now();
+          const checkForUpdate = () => {
+            if (document.visibilityState !== "visible" || Date.now() - lastUpdateCheck < 6 * 60 * 60 * 1000) return;
+            lastUpdateCheck = Date.now();
             registration.update().catch(error => {
               console.warn("Cute Bunny update check failed.", error);
             });
-          });
+          };
+          document.addEventListener("visibilitychange", checkForUpdate);
+          window.addEventListener("focus", checkForUpdate);
         } catch (error) {
           console.warn("Cute Bunny offline support could not start.", error);
         }

@@ -266,9 +266,6 @@ function setUser(u) {
 }
 
 async function refresh() {
-  const appRoot = $('#app');
-  appRoot?.classList.add('app-refreshing');
-  appRoot?.setAttribute('aria-busy', 'true');
   try {
     const results = await Promise.all([
       api('/me'),
@@ -319,8 +316,8 @@ async function refresh() {
       if (profile) showFriendProfile(profile);
     }
   } finally {
-    appRoot?.classList.remove('app-refreshing');
-    appRoot?.removeAttribute('aria-busy');
+    // Background reconciliation must not display a refresh overlay or alter
+    // the mounted app's visual state.
   }
 }
 

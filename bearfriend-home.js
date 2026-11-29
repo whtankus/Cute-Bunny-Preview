@@ -1367,6 +1367,7 @@
         addEventListener('pointerdown', () => {
             st.snd = true;
             engine.setSound(true);
+            amb();
         }, { once: true, capture: true });
         for (const n of [...$('#bsvg').children]) {
             if (n.id === 'bears')

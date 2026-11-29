@@ -1103,7 +1103,7 @@
         };
 
         function tone(f, d, v, g) {
-            if (!st.snd)
+            if (!st.snd || !sceneActive())
                 return;
             const c = A(), t = c.currentTime, o = c.createOscillator(), n = c.createGain();
             o.frequency.setValueAtTime(f, t);
@@ -1119,6 +1119,7 @@
         }
 
         function wind(fr, v, d) {
+            if (!st.snd || !sceneActive()) return;
             const c = A(), s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
             s.buffer = nb;
             f.type = fr > 800 ? 'bandpass' : 'lowpass';
@@ -1370,6 +1371,7 @@
             } else {
                 clearInterval(amT);
                 stopRain();
+                if (ac && ac.state === 'running') ac.suspend().catch(() => {});
             }
         }
         if (window.IntersectionObserver) {

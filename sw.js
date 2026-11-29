@@ -1,4 +1,4 @@
-const CACHE_NAME = "cute-bunny-shell-v413";
+const CACHE_NAME = "cute-bunny-shell-v414";
 const APP_ASSETS = [
   "./",
   "./index.html",

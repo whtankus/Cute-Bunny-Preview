@@ -429,9 +429,26 @@
             (OUT(r) ? $('#fg') : $('#bg')).after($('#wx'));
             $('#bg').innerHTML = '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0"/><stop id="s2" offset="1"/></linearGradient><linearGradient id="sk2" href="#sk" xlink:href="#sk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="400"/><radialGradient id="lg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>' + roomSvg(r) + props(r) + edgeHints() + giftSvg();
             $$('.plot').forEach(g => g.onclick = () => tapPlot(+g.dataset.i));
-            $$('.obj').forEach(g => g.onclick = e => {
-                e.stopPropagation();
-                objTap(g.dataset.o, e);
+            $('.obj').forEach(g => {
+                // Give every decorative prop a generous, transparent hit target for touch screens.
+                try {
+                    const b = g.getBBox();
+                    if (b.width > 0 && b.height > 0) {
+                        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                        hit.setAttribute('x', b.x - 12);
+                        hit.setAttribute('y', b.y - 12);
+                        hit.setAttribute('width', b.width + 24);
+                        hit.setAttribute('height', b.height + 24);
+                        hit.setAttribute('fill', 'transparent');
+                        hit.setAttribute('pointer-events', 'all');
+                        hit.setAttribute('class', 'obj-hit-area');
+                        g.insertBefore(hit, g.firstChild);
+                    }
+                } catch (_) {}
+                g.onclick = e => {
+                    e.stopPropagation();
+                    objTap(g.dataset.o, e);
+                };
             });
             treats.length = 0;
             {
@@ -867,9 +884,8 @@
                 e.style.opacity = st.wx === 'clear' ? 0 : .92;
                 e.setAttribute('fill', st.wx === 'rain' ? '#aeb7c4' : '#fff');
             });
-            $('#tint').style.background = sTint({
-                morning: 'rgba(255,214,170,.05)', afternoon: 'rgba(255,214,170,.03)', evening: 'rgba(255,150,100,.08)', night: 'rgba(70,40,120,.22)'
-            }[p]);
+            // Keep the scene colours unfiltered; time-of-day is expressed by the sky itself.
+            $('#tint').style.background = 'transparent';
             const g = $('#glow');
             if (g)
                 g.style.opacity = n || p === 'evening' ? 1 : 0;
@@ -1021,7 +1037,7 @@
             cx.clearRect(0, 0, cv.width, cv.height);
             wxDirty = true;
             const W = cv.width, k = W / VB.w, ind = !OUT(st.room), rg = ind ? [(258 - VB.x) * k, (155 - VB.y) * k, 84 * k, 80 * k] : [0, 0, W, cv.height], snow = st.wx === 'snow' || leaf;
-            while (PT.length < (ind ? 36 : 120))
+            while (PT.length < (ind ? 64 : 190))
                 PT.push({ x: Math.random(), y: Math.random(), v: .5 + Math.random() * .7 });
             cx.save();
             cx.beginPath();
@@ -1055,7 +1071,7 @@
                 }
                 else {
                     cx.moveTo(x, y);
-                    cx.lineTo(x - 2 * k, y + 8 * k);
+                    cx.lineTo(x - (2.5 + q.v) * k, y + (11 + q.v * 5) * k);
                 }
             }
             if (leaf || snow)
@@ -1070,7 +1086,7 @@
 // Sound
 // ------------------------------------------------------------
 
-        let ac, nb, amT;
+        let ac, nb, amT, rainNodes = [];
         const A = () => {
             if (!ac) {
                 ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -1112,15 +1128,59 @@
             s.stop(c.currentTime + d);
         }
 
+        function stopRain() {
+            if (!ac || !rainNodes.length)
+                return;
+            const now = ac.currentTime;
+            rainNodes.forEach(({ source, gain }) => {
+                try {
+                    gain.gain.cancelScheduledValues(now);
+                    gain.gain.setTargetAtTime(.0001, now, .12);
+                    source.stop(now + .55);
+                } catch (_) {}
+            });
+            rainNodes = [];
+        }
+
+        function startRain() {
+            if (!st.snd || rainNodes.length)
+                return;
+            const c = A();
+            // Two continuous filtered-noise layers create a steady rainfall bed,
+            // rather than the old one-second burst that sounded like repeated static.
+            [['lowpass', 720, .010], ['bandpass', 1850, .012]].forEach(([type, frequency, volume]) => {
+                const source = c.createBufferSource();
+                const filter = c.createBiquadFilter();
+                const gain = c.createGain();
+                source.buffer = nb;
+                source.loop = true;
+                filter.type = type;
+                filter.frequency.value = frequency;
+                filter.Q.value = type === 'bandpass' ? .55 : .7;
+                gain.gain.setValueAtTime(.0001, c.currentTime);
+                gain.gain.exponentialRampToValueAtTime(volume, c.currentTime + 1.1);
+                source.connect(filter);
+                filter.connect(gain);
+                gain.connect(c.destination);
+                source.start();
+                rainNodes.push({ source, gain });
+            });
+        }
+
         function amb() {
             clearInterval(amT);
-            if (!st.snd)
+            if (!st.snd) {
+                stopRain();
                 return;
+            }
+            if (st.wx === 'rain') {
+                startRain();
+                return;
+            }
+            stopRain();
             amT = setInterval(() => {
                 const p = phase();
-                if (st.wx === 'rain')
-                    wind(1800, .015, 1);
-                else if (st.wx === 'snow')
+                if (st.wx === 'snow')
                     wind(260, .009, 1.2);
                 else if (p === 'night') {
                     tone(4300, .06, .005);

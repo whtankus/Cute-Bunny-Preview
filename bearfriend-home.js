@@ -1326,8 +1326,10 @@
         function startWxTimer() {
             clearInterval(wxT);
             wxT = setInterval(() => {
+                if (!sceneActive()) return;
                 st.wx = pickWx();
                 env();
+                amb();
                 pop(WN[st.wx], 300, 150);
             }, 3 * 60e3);
         }
@@ -1487,6 +1489,7 @@
             sOff = (sOff + 1) % 4;
             build();
             auto();
+            amb();
             pop(SN[seasonOf()], 300, 150);
         }, 6 * 60e3);
         setInterval(() => {

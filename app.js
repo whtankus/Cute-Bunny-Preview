@@ -266,9 +266,6 @@ function setUser(u) {
 }
 
 async function refresh() {
-  const appRoot = $('#app');
-  appRoot?.classList.add('app-refreshing');
-  appRoot?.setAttribute('aria-busy', 'true');
   try {
     const results = await Promise.all([
       api('/me'),
@@ -319,8 +316,8 @@ async function refresh() {
       if (profile) showFriendProfile(profile);
     }
   } finally {
-    appRoot?.classList.remove('app-refreshing');
-    appRoot?.removeAttribute('aria-busy');
+    // Background reconciliation must not display a refresh overlay or alter
+    // the mounted app's visual state.
   }
 }
 
@@ -1043,9 +1040,42 @@ function achievementGardenMarkup(items) {
     </section>`;
 }
 
+function refreshHomeCounters() {
+  const visibleFeed = feed.filter(item =>
+    !pendingDeleteTimers.has(String(item.id)) &&
+    !(item.kind === 'note' && hiddenNoteIds.has(String(item.id)))
+  );
+  const notes = visibleFeed.filter(item => item.kind === 'note');
+  const photos = visibleFeed.filter(item => item.kind === 'photo');
+  const songs = visibleFeed.filter(item => item.kind === 'song');
+
+  const memoryCount = $('#content .toolbar > span');
+  if (memoryCount) memoryCount.textContent = visibleFeed.length + ' shared memories';
+
+  const updateTileCount = (selector, label, count) => {
+    const tile = $(selector)?.closest('.tile');
+    const countLabel = tile?.querySelector('p');
+    if (countLabel) countLabel.textContent = count + ' ' + label;
+  };
+  updateTileCount('#content .happy-note-thumbnail', 'saved notes', notes.length);
+  updateTileCount('#content .happy-photo-thumbnail', 'shared photos', photos.length);
+  updateTileCount('#content .happy-music-thumbnail', 'shared songs', songs.length);
+}
+
 function render(options = {}) {
   const c = $('#content');
   if (!c) return;
+  // Background refreshes and Realtime events frequently call render() only
+  // to reconcile feed counters. Replacing #content here destroys the mounted
+  // Bearfriend scene and restarts its animations, producing visible flashes.
+  // Keep Home mounted for the same signed-in user and patch only its counters.
+  const currentUserId = String(me?.id || '');
+  if (page === 'home' &&
+      c.querySelector('#coupleBearGame') &&
+      c.dataset.homeRenderedUser === currentUserId) {
+    refreshHomeCounters();
+    return;
+  }
   if (page !== 'home') destroyBearPoseEngine();
   if (sb && me) startBearRealtime();
 

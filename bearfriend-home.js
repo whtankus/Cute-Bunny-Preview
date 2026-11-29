@@ -28,6 +28,8 @@
         const VB = { x: 90, y: 70, w: 420, h: 320 };
         let _vis = true;
         const _obs = [];
+        const sceneActive = () => !_dead && !document.hidden && ROOT.isConnected &&
+            _vis && !!ROOT.getClientRects().length && !ROOT.closest('.hidden,[hidden]');
 
 // ------------------------------------------------------------
 // Setup: DOM helpers, state, seasons
@@ -70,12 +72,13 @@
 // Time of day, sky and scenery helpers
 // ------------------------------------------------------------
 
-        const phase = () => {
-            if (st.time !== 'auto')
-                return st.time;
+        const AUTO_TIMES = ['morning', 'afternoon', 'evening', 'night'];
+        const clockPhase = () => {
             const h = new Date().getHours();
             return h >= 6 && h < 11 ? 'morning' : h >= 11 && h < 17 ? 'afternoon' : h >= 17 && h < 20 ? 'evening' : 'night';
         };
+        let autoTimeIndex = Math.max(0, AUTO_TIMES.indexOf(clockPhase()));
+        const phase = () => st.time === 'auto' ? AUTO_TIMES[autoTimeIndex] : st.time;
         const SKY = {
             morning: ['#ffc79a', '#fff0dc'], afternoon: ['#ffd9a6', '#fff4e2'], evening: ['#ef7d5c', '#fbc78e'], night: ['#2b2050', '#5b4780']
         };
@@ -1169,7 +1172,7 @@
 
         function amb() {
             clearInterval(amT);
-            if (!st.snd) {
+            if (!st.snd || !sceneActive()) {
                 stopRain();
                 return;
             }
@@ -1179,6 +1182,7 @@
             }
             stopRain();
             amT = setInterval(() => {
+                if (!sceneActive()) return;
                 const p = phase();
                 if (st.wx === 'snow')
                     wind(260, .009, 1.2);
@@ -1300,7 +1304,10 @@
 
         function startRoomTimer() {
             clearInterval(roomT);
-            roomT = setInterval(() => goRoom(ROOMS[(ROOMS.indexOf(st.room) + 1) % ROOMS.length]), 5 * 60e3);
+            roomT = setInterval(() => {
+                if (!sceneActive()) return;
+                goRoom(ROOMS[(ROOMS.indexOf(st.room) + 1) % ROOMS.length]);
+            }, 6 * 60e3);
         }
 
         function pickWx(init) {
@@ -1353,18 +1360,31 @@
             ro.observe($('#scene'));
             _obs.push(ro);
         }
+        function syncSceneActivity() {
+            const active = sceneActive();
+            engine.setPaused && engine.setPaused(!active);
+            if (active) {
+                if (st.snd) amb();
+            } else {
+                clearInterval(amT);
+                stopRain();
+            }
+        }
         if (window.IntersectionObserver) {
             const io = new IntersectionObserver(es => {
                 _vis = es[es.length - 1].isIntersecting;
-                engine.setPaused && engine.setPaused(!_vis || document.hidden);
-            }, { threshold: 0 });
+                syncSceneActivity();
+            }, { threshold: 0.01 });
             io.observe($('#scene'));
             _obs.push(io);
+        } else {
+            _vis = !!ROOT.getClientRects().length;
         }
-        const onVis = () => engine.setPaused && engine.setPaused(!_vis || document.hidden);
+        const onVis = syncSceneActivity;
         document.addEventListener('visibilitychange', onVis);
         _obs.push({ disconnect: () => document.removeEventListener('visibilitychange', onVis) });
-        addEventListener('pointerdown', () => {
+        ROOT.addEventListener('pointerdown', () => {
+            if (!sceneActive()) return;
             st.snd = true;
             engine.setSound(true);
             amb();
@@ -1438,13 +1458,14 @@
         }, 1000);
         let lastPh = phase();
         setInterval(() => {
+            if (!sceneActive()) return;
             const p = phase();
             if (p !== lastPh) {
                 lastPh = p;
                 auto();
             }
             env();
-        }, 30000);
+        }, 15000);
         let swp = null;
         $('#scene').addEventListener('pointerdown', e => {
             if (e.target.closest('#bun'))
@@ -1462,12 +1483,20 @@
             }
         });
         setInterval(() => {
-            sOff++;
-            st.wx = pickWx(true);
+            if (!sceneActive()) return;
+            sOff = (sOff + 1) % 4;
             build();
             auto();
             pop(SN[seasonOf()], 300, 150);
         }, 6 * 60e3);
+        setInterval(() => {
+            if (!sceneActive() || st.time !== 'auto') return;
+            autoTimeIndex = (autoTimeIndex + 1) % AUTO_TIMES.length;
+            lastPh = phase();
+            env();
+            auto();
+            pop(({ morning: '🌅 Morning', afternoon: '☀️ Afternoon', evening: '🌇 Evening', night: '🌙 Night' })[phase()], 300, 150);
+        }, 4 * 60e3);
         // ------------------------------------------------------------
         // Extra life: heart bursts, idle personality, shooting stars
         // ------------------------------------------------------------
@@ -1540,6 +1569,7 @@
         auto();
         startRoomTimer();
         startWxTimer();
+        syncSceneActivity();
         tasks();
         carePaint();
         const api = {
@@ -1548,14 +1578,18 @@
                 st.room = r;
                 st.time = t;
                 st.wx = w;
+                if (t === 'auto') autoTimeIndex = Math.max(0, AUTO_TIMES.indexOf(clockPhase()));
                 build();
                 auto();
+                amb();
             }
         };
         api.destroy = () => {
             _dead = true;
             _ints.forEach(id => window.clearInterval(id));
             _lis.forEach(([t, f, o]) => window.removeEventListener(t, f, o));
+            clearInterval(amT);
+            stopRain();
             _obs.forEach(o => o.disconnect());
             try { engine && engine.destroy && engine.destroy(); } catch (e) { }
             delete ROOT.__bfh;

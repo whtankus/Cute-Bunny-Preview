@@ -1,4 +1,4 @@
-const CACHE_NAME = "cute-bunny-shell-v412";
+const CACHE_NAME = "cute-bunny-shell-v413";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -25,7 +25,7 @@ const APP_ASSETS = [
   "./src/features/friends/friends.js",
   "./src/features/notifications/notifications.js",
   "./src/features/profile/profile.js",
-  "./src/features/streak/streak.js",
+  "./src/features/streak/streak.js?v=petal-claims-20261129-1",
   "./src/styles/tokens.css",
   "./src/styles/features/base-home.css",
   "./src/styles/features/base-photos.css",

@@ -429,7 +429,7 @@
             (OUT(r) ? $('#fg') : $('#bg')).after($('#wx'));
             $('#bg').innerHTML = '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0"/><stop id="s2" offset="1"/></linearGradient><linearGradient id="sk2" href="#sk" xlink:href="#sk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="400"/><radialGradient id="lg"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs>' + roomSvg(r) + props(r) + edgeHints() + giftSvg();
             $$('.plot').forEach(g => g.onclick = () => tapPlot(+g.dataset.i));
-            $('.obj').forEach(g => {
+            $$('.obj').forEach(g => {
                 // Give every decorative prop a generous, transparent hit target for touch screens.
                 try {
                     const b = g.getBBox();

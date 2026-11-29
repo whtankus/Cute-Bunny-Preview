@@ -142,7 +142,10 @@ function renderNotifications() {
   if (soundToggle) soundToggle.checked = localStorage.getItem('cuteBunnyAppSounds') !== 'off';
   const previousScrollTop = list.scrollTop;
   const kindnessLive = kindnessEventStatus?.state === 'active';
-  const liveKindnessRow = kindnessLive ? { id: 'kindness-hour-live', kind: 'kindness', message: 'Kindness Hour is live! Every chat bubble earns 1 Petal Point. Rewards are added automatically.', created_at: new Date().toISOString(), read_at: null, synthetic: true } : null;
+  const kindnessLocalTime = value => { const date = value ? new Date(value) : null; return date && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date) : ''; };
+  const kindnessStart = kindnessLocalTime(kindnessEventStatus?.starts_at), kindnessEnd = kindnessLocalTime(kindnessEventStatus?.ends_at);
+  const kindnessWindow = kindnessStart && kindnessEnd ? kindnessStart + '–' + kindnessEnd + ' your local time' : 'right now';
+  const liveKindnessRow = kindnessLive ? { id: 'kindness-hour-live', kind: 'kindness', message: 'It’s live ' + kindnessWindow + '. Every chat bubble earns 1 Petal Point, added automatically after the hour.', created_at: new Date().toISOString(), read_at: null, synthetic: true } : null;
   const visibleRows = [...(liveKindnessRow ? [liveKindnessRow] : []), ...notificationRows.filter(notification => !(page === 'notes' && notification.kind === 'note' && !/\bliked your note\b/i.test(String(notification.message || ''))))];
   const groups = new Map();
   visibleRows.forEach(notification => {

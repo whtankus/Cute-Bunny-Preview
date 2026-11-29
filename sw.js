@@ -106,7 +106,6 @@ self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(APP_ASSETS);
-    await self.skipWaiting();
   })());
 });
 
@@ -118,7 +117,6 @@ self.addEventListener("activate", event => {
         .filter(key => key.startsWith("cute-bunny-shell-") && key !== CACHE_NAME)
         .map(key => caches.delete(key))
     );
-    await self.clients.claim();
   })());
 });
 

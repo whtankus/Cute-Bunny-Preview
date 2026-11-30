@@ -28,7 +28,8 @@ const assets = [
   'src/features/notifications/notifications.js',
   'src/features/profile/profile.js',
   'src/features/streak/streak.js',
-  'src/styles/tokens.css',\n  'src/styles/consistency.css',
+  'src/styles/tokens.css',
+  'src/styles/consistency.css',
   'src/styles/features/base-home.css',
   'src/styles/features/base-photos.css',
   'src/styles/features/base-notes.css',
@@ -80,7 +81,8 @@ if (!supabaseUrl.trim() || !supabaseKey.trim()) {
 const config = 'window.CUTE_BUNNY_CONFIG = ' + JSON.stringify({
   supabaseUrl: supabaseUrl.trim(),
   supabaseAnonKey: supabaseKey.trim()
-}) + ';\n';
+}) + ';
+';
 
 fs.writeFileSync(path.join(output, 'supabase-config.js'), config, 'utf8');
 esbuild.buildSync({

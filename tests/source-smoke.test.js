@@ -7,6 +7,19 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 
+test('shared surface tokens stay semantic and Home daily card uses the scoped surface', () => {
+  const tokens = read('src/styles/tokens.css');
+  const consistency = read('src/styles/consistency.css');
+  assert.match(tokens, /--cb-card-bg:\s*#fffdf9/);
+  assert.match(tokens, /--cb-card-border:\s*#ead9df/);
+  assert.match(tokens, /--cb-card-radius:\s*21px/);
+  assert.match(tokens, /--cb-card-shadow:/);
+  assert.match(consistency, /\\.app #content \\.daily/);
+  assert.match(consistency, /var\\(--cb-card-bg/);
+  assert.doesNotMatch(consistency, /\\.app #content \\.tile\\s*\\{/,
+    'shared surface rules must not flatten feature-specific tile geometry');
+});
+
 test('core browser scripts parse without syntax errors', () => {
   for (const file of ['app.js', 'src/core/dom.js', 'src/services/supabase-client.js', 'src/services/media-optimizer.js', 'src/services/api.js', 'src/features/notes/chat-events.js', 'src/features/home/home.js', 'src/features/photos/photos.js', 'src/features/notes/notes.js', 'src/features/music/music.js', 'src/features/friends/friends.js', 'src/features/notifications/notifications.js', 'src/features/profile/profile.js', 'src/features/streak/streak.js', 'sw.js', 'scripts/build-preview.js']) {
     assert.doesNotThrow(() => new vm.Script(read(file), { filename: file }), file);

@@ -137,5 +137,5 @@ test("shared consistency foundation is loaded, built, and precached", () => {
  assert.match(css, /--cb-motion-standard/);
   assert.match(css, /--cb-control-min-height/);
   assert.match(css, /--cb-control-radius/);
- assert.match(worker, /cute-bunny-shell-v418/);
+ assert.match(worker, /cute-bunny-shell-v419/);
 });

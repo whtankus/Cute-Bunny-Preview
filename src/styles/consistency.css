@@ -1,0 +1,55 @@
+/* Shared interaction and accessibility foundation.
+   Keep feature-specific geometry and visual treatments in their owning stylesheets. */
+:root {
+  --cb-control-min-height: 44px;
+  --cb-control-radius: 14px;
+  --cb-motion-fast: 160ms;
+  --cb-motion-standard: 220ms;
+  --cb-motion-slow: 320ms;
+  --cb-ease-standard: cubic-bezier(.2,.75,.25,1);
+  --cb-ease-emphasized: cubic-bezier(.2,.85,.25,1.18);
+}
+
+/* One predictable keyboard focus treatment across the app and its dialogs. */
+:where(.app, .auth-gate, .welcome, #notificationGate)
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--cb-accent, var(--cb-rose));
+  outline-offset: 3px;
+}
+
+:where(.app, .auth-gate, .welcome, #notificationGate)
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea) {
+  font: inherit;
+  color: var(--cb-text, var(--cb-ink));
+  border-color: var(--cb-border, var(--cb-line));
+  transition:
+    border-color var(--cb-motion-fast) ease,
+    box-shadow var(--cb-motion-fast) ease;
+}
+
+:where(.app, .auth-gate, .welcome, #notificationGate)
+:where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, textarea)::placeholder {
+  color: var(--cb-text-muted, var(--cb-muted));
+  opacity: 1;
+}
+
+:where(.app, .auth-gate, .welcome, #notificationGate)
+:where(button, input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+/* Honour the operating-system preference even in components without local rules. */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

@@ -694,7 +694,7 @@ body[data-mode="dark"] #content .chat-photo-preview-item button {border-color:#3
 #content .chat-message-photo {
   position: relative;
   border: 0 !important;
-  border-radius: 999px !important;
+  border-radius: 22px !important;
   background: transparent !important;
   box-shadow: none !important;
   transform-style: flat;
@@ -850,7 +850,7 @@ body[data-mode="dark"] #content .notes-new-messages {
 }
 @media (max-width: 480px) {
   #content .chat-composer-main #chatInput {
-    border-radius: 22px !important;
+    border-radius: 999px !important;
   }
 }
 

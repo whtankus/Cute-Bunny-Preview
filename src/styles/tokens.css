@@ -20,6 +20,10 @@
   --cb-control-min-height: 44px;
   --cb-control-radius: 999px;
   --cb-field-radius: 14px;
+  --cb-card-bg: #fffdf9;
+  --cb-card-border: #ead9df;
+  --cb-card-radius: 21px;
+  --cb-card-shadow: 0 7px 18px rgba(139, 104, 128, .05);
   --cb-motion-fast: 160ms;
   --cb-motion-standard: 220ms;
   --cb-motion-slow: 320ms;

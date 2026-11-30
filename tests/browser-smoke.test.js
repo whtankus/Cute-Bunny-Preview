@@ -276,6 +276,7 @@ test('Notes photos validate, remove, send as a photo-only message, and remain re
   });
   assert.equal(nativeMenuPrevented, true, 'Notes photos should suppress the browser image context menu');
 
+  await sharedPhoto.scrollIntoViewIfNeeded();
   const bounds = await sharedPhoto.boundingBox();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();

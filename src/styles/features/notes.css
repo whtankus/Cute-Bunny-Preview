@@ -694,7 +694,7 @@ body[data-mode="dark"] #content .chat-photo-preview-item button {border-color:#3
 #content .chat-message-photo {
   position: relative;
   border: 0 !important;
-  border-radius: 22px !important;
+  border-radius: 999px !important;
   background: transparent !important;
   box-shadow: none !important;
   transform-style: flat;
@@ -845,11 +845,30 @@ body[data-mode="dark"] #content .notes-new-messages {
 #content .chat-composer-main #chatInput {
   align-self: flex-end !important;
   transform: none !important;
-  border-radius: 24px !important;
+  border-radius: 999px !important;
   transition: height .16s ease, border-radius .16s ease;
 }
 @media (max-width: 480px) {
   #content .chat-composer-main #chatInput {
     border-radius: 22px !important;
   }
+}
+
+
+/* Keep Notes photo removal precisely centred over its thumbnail at every viewport. */
+#content .chat-photo-preview-item {
+  position: relative !important;
+}
+#content .chat-photo-preview-item img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+#content .chat-photo-preview-item [data-chat-photo-remove] {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
 }

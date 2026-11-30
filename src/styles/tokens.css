@@ -18,7 +18,8 @@
   --cb-focus: 0 0 0 3px rgba(189, 111, 145, .24);
   --cb-safe-bottom: env(safe-area-inset-bottom, 0px);
   --cb-control-min-height: 44px;
-  --cb-control-radius: 14px;
+  --cb-control-radius: 999px;
+  --cb-field-radius: 14px;
   --cb-motion-fast: 160ms;
   --cb-motion-standard: 220ms;
   --cb-motion-slow: 320ms;

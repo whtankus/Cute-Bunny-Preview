@@ -80,7 +80,6 @@ const SHELL_FILES = new Set([
   "profile.js",
   "streak.js",
   "tokens.css",
-  "consistency.css",
   "base-home.css",
   "base-photos.css",
   "base-notes.css",

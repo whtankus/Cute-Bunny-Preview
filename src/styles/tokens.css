@@ -16,5 +16,12 @@
   --cb-radius-lg: 24px;
   --cb-radius-md: 18px;
   --cb-focus: 0 0 0 3px rgba(189, 111, 145, .24);
-  --cb-safe-bottom: env(safe-area-inset-bottom, 0px);\n  --cb-control-min-height: 44px;\n  --cb-control-radius: 14px;\n  --cb-motion-fast: 160ms;\n  --cb-motion-standard: 220ms;\n  --cb-motion-slow: 320ms;\n  --cb-ease-standard: cubic-bezier(.2,.75,.25,1);\n  --cb-ease-emphasized: cubic-bezier(.2,.85,.25,1.18);
+  --cb-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --cb-control-min-height: 44px;
+  --cb-control-radius: 14px;
+  --cb-motion-fast: 160ms;
+  --cb-motion-standard: 220ms;
+  --cb-motion-slow: 320ms;
+  --cb-ease-standard: cubic-bezier(.2,.75,.25,1);
+  --cb-ease-emphasized: cubic-bezier(.2,.85,.25,1.18);
 }

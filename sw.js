@@ -27,7 +27,7 @@ const APP_ASSETS = [
   "./src/features/profile/profile.js",
   "./src/features/streak/streak.js?v=petal-claims-20261129-1",
   "./src/styles/tokens.css",
-  "./src/styles/consistency.css?v=shared-controls-20261130",
+  "./src/styles/consistency.css?v=shared-surfaces-20261130",
   "./src/styles/features/base-home.css",
   "./src/styles/features/base-photos.css",
   "./src/styles/features/base-notes.css",

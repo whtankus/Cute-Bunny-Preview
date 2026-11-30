@@ -863,6 +863,9 @@ body[data-mode="dark"] #content .notes-new-messages {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
+  animation: none !important;
+  transform: none !important;
+  will-change: auto !important;
 }
 #content .chat-photo-preview-item [data-chat-photo-remove] {
   position: absolute !important;

@@ -866,9 +866,11 @@ body[data-mode="dark"] #content .notes-new-messages {
 }
 #content .chat-photo-preview-item [data-chat-photo-remove] {
   position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  transform: translate(-50%, -50%) !important;
+  inset: 0 !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: auto !important;
+  transform: none !important;
 }

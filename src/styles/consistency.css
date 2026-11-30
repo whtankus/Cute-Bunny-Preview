@@ -10,6 +10,30 @@
   --cb-ease-emphasized: cubic-bezier(.2,.85,.25,1.18);
 }
 
+/* Shared primary actions use one minimum target size and pill silhouette. */
+:where(.app, .auth-gate, .welcome, #notificationGate) .primary {
+  min-height: var(--cb-control-min-height);
+  border-radius: var(--cb-control-radius);
+  transition:
+    transform var(--cb-motion-fast) var(--cb-ease-standard),
+    box-shadow var(--cb-motion-fast) var(--cb-ease-standard),
+    background-color var(--cb-motion-fast) ease;
+}
+
+/* Single-line fields share a predictable touch target; multiline fields keep their own height. */
+:where(.app, .auth-gate, .welcome, #notificationGate)
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+:where(.app, .auth-gate, .welcome, #notificationGate) select {
+  min-height: var(--cb-control-min-height);
+  border-radius: var(--cb-field-radius);
+  box-sizing: border-box;
+}
+
+:where(.app, .auth-gate, .welcome, #notificationGate) textarea {
+  border-radius: var(--cb-field-radius);
+  box-sizing: border-box;
+}
+
 /* One predictable keyboard focus treatment across the app and its dialogs. */
 :where(.app, .auth-gate, .welcome, #notificationGate)
 :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
@@ -52,4 +76,14 @@
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
+}
+
+
+/* Shared home surfaces use the same quiet paper treatment as feature cards.
+   Feature-owned tiles retain their own geometry, image crops and interactions. */
+.app #content .daily {
+  background: var(--cb-card-bg, #fffdf9);
+  border-color: var(--cb-card-border, #ead9df);
+  border-radius: var(--cb-card-radius, 21px);
+  box-shadow: var(--cb-card-shadow, 0 7px 18px rgba(139, 104, 128, .05));
 }

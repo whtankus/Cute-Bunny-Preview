@@ -61,9 +61,10 @@ test('core DOM helpers expose query and HTML escaping without changing text cont
 
 test("feature modules are loaded before app.js", () => {
  const html = read("index.html");
- const appIndex = html.indexOf("src=\"app.js?v=36\"");
+ const appScript = html.match(/src="app\.js(?:\?[^"]*)?"/);
+ const appIndex = appScript ? html.indexOf(appScript[0]) : -1;
  for (const feature of ["home","photos","notes","music","friends","notifications","profile","streak"]) {
-  const script = "src=\"src/features/" + feature + "/" + feature + ".js\"";
+  const script = "src=\"src/features/" + feature + "/" + feature + ".js";
   assert.ok(html.indexOf(script) >= 0, feature + " module exists in HTML");
   assert.ok(html.indexOf(script) < appIndex, feature + " loads before app.js");
   assert.match(read("src/features/" + feature + "/" + feature + ".js"), /^\/\* .* feature functions/);
@@ -128,11 +129,13 @@ test("shared consistency foundation is loaded, built, and precached", () => {
  const build = read("scripts/build-preview.js");
  const worker = read("sw.js");
  const css = read("src/styles/consistency.css");
- assert.ok(html.includes("src/styles/consistency.css?v=consistency-foundation-20261130"));
+ assert.ok(html.includes("src/styles/consistency.css?v=shared-surfaces-20261130"));
  assert.ok(build.includes("src/styles/consistency.css"));
- assert.ok(worker.includes("src/styles/consistency.css?v=consistency-foundation-20261130"));
+ assert.ok(worker.includes("src/styles/consistency.css?v=shared-surfaces-20261130"));
  assert.match(css, /:focus-visible/);
  assert.match(css, /prefers-reduced-motion: reduce/);
  assert.match(css, /--cb-motion-standard/);
- assert.match(worker, /cute-bunny-shell-v416/);
+  assert.match(css, /--cb-control-min-height/);
+  assert.match(css, /--cb-control-radius/);
+ assert.match(worker, /cute-bunny-shell-v419/);
 });

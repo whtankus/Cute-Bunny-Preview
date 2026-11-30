@@ -1,4 +1,4 @@
-const CACHE_NAME = "cute-bunny-shell-v416";
+const CACHE_NAME = "cute-bunny-shell-v419";
 const APP_ASSETS = [
   "./",
   "./index.html",
@@ -7,7 +7,7 @@ const APP_ASSETS = [
   "./button-interactions.css?v=nav-3d-depth-20261118",
   "./swipe-gestures.css?v=20261121-2",
   "./swipe-gestures.js?v=20261121-2",
-  "./app.js?v=42",
+  "./app.js?v=43",
   "./bear-pose-engine.js?v=20261129-selector-fix-1",
   "./bearfriend-home.js?v=20261129-scene-lifecycle-2",
   "./bearfriend-home-view.js?v=20261129-scene-lifecycle-2",
@@ -26,7 +26,8 @@ const APP_ASSETS = [
   "./src/features/notifications/notifications.js",
   "./src/features/profile/profile.js",
   "./src/features/streak/streak.js?v=petal-claims-20261129-1",
-  "./src/styles/tokens.css",\n  "./src/styles/consistency.css?v=consistency-foundation-20261130",
+  "./src/styles/tokens.css",
+  "./src/styles/consistency.css?v=shared-surfaces-20261130",
   "./src/styles/features/base-home.css",
   "./src/styles/features/base-photos.css",
   "./src/styles/features/base-notes.css",
@@ -78,7 +79,7 @@ const SHELL_FILES = new Set([
   "notifications.js",
   "profile.js",
   "streak.js",
-  "tokens.css",\n  "consistency.css",
+  "tokens.css",
   "base-home.css",
   "base-photos.css",
   "base-notes.css",

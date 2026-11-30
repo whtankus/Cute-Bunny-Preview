@@ -1228,11 +1228,17 @@ function closeMemoryActions() {
 /* Two-button floating popup above pressed message: Copy and Delete */
 function showMessageActions(id, bubbleElement, photoTarget = false) {
   hideMessageActions();
+  if (!bubbleElement) return;
+  const messageElement = bubbleElement.closest('.chat-message');
   const memory = feed.find(m => String(m.id) === String(id));
-  if (!memory || !bubbleElement) return;
+  // A photo-only Notes message can be rendered from the conversation thread
+  // before it is present in the paginated home feed. Use its rendered ownership
+  // state as the fallback so long-press actions still work for that message.
+  const ownsMessage = memory
+    ? String(memory.author?.id || memory.owner_id || '') === String(me?.id || '')
+    : !!messageElement?.classList.contains('is-mine') && !!me?.id;
 
   activeMessageActionsId = String(id);
-  const ownsMessage = String(memory.author?.id || memory.owner_id || '') === String(me?.id || '');
   const popup = document.createElement('div');
   popup.className = 'chat-actions-popup' + (photoTarget ? ' is-photo-actions' : '');
   popup.setAttribute('role', 'toolbar');
@@ -2734,7 +2740,7 @@ document.addEventListener('click', e => {
   }
 
   // Dismiss message actions popup if clicking outside
-  if (!e.target.closest('.chat-actions-popup') && !e.target.closest('.chat-bubble')) {
+  if (!e.target.closest('.chat-actions-popup') && !e.target.closest('.chat-bubble, .chat-message-photo')) {
     hideMessageActions();
   }
 

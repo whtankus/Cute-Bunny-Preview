@@ -121,3 +121,4 @@ test("base and polish feature styles preserve their cascade layers", () => {
   }
  }
 });
+\n\ntest("shared consistency foundation is loaded, built, and precached", () => {\n const html = read("index.html");\n const build = read("scripts/build-preview.js");\n const worker = read("sw.js");\n const css = read("src/styles/consistency.css");\n assert.ok(html.includes("src/styles/consistency.css?v=consistency-foundation-20261130"));\n assert.ok(build.includes("src/styles/consistency.css"));\n assert.ok(worker.includes("src/styles/consistency.css?v=consistency-foundation-20261130"));\n assert.match(css, /:focus-visible/);\n assert.match(css, /prefers-reduced-motion: reduce/);\n assert.match(css, /--cb-motion-standard/);\n assert.match(worker, /cute-bunny-shell-v416/);\n});\n

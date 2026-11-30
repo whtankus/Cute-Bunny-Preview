@@ -121,3 +121,18 @@ test("base and polish feature styles preserve their cascade layers", () => {
   }
  }
 });
+
+
+test("shared consistency foundation is loaded, built, and precached", () => {
+ const html = read("index.html");
+ const build = read("scripts/build-preview.js");
+ const worker = read("sw.js");
+ const css = read("src/styles/consistency.css");
+ assert.ok(html.includes("src/styles/consistency.css?v=consistency-foundation-20261130"));
+ assert.ok(build.includes("src/styles/consistency.css"));
+ assert.ok(worker.includes("src/styles/consistency.css?v=consistency-foundation-20261130"));
+ assert.match(css, /:focus-visible/);
+ assert.match(css, /prefers-reduced-motion: reduce/);
+ assert.match(css, /--cb-motion-standard/);
+ assert.match(worker, /cute-bunny-shell-v416/);
+});

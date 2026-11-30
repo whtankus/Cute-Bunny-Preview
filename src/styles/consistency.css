@@ -77,3 +77,13 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Shared home surfaces use the same quiet paper treatment as feature cards.
+   Feature-owned tiles retain their own geometry, image crops and interactions. */
+.app #content .daily {
+  background: var(--cb-card-bg, #fffdf9);
+  border-color: var(--cb-card-border, #ead9df);
+  border-radius: var(--cb-card-radius, 21px);
+  box-shadow: var(--cb-card-shadow, 0 7px 18px rgba(139, 104, 128, .05));
+}

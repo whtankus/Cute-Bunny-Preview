@@ -14,9 +14,9 @@ test('shared surface tokens stay semantic and Home daily card uses the scoped su
   assert.match(tokens, /--cb-card-border:\s*#ead9df/);
   assert.match(tokens, /--cb-card-radius:\s*21px/);
   assert.match(tokens, /--cb-card-shadow:/);
-  assert.match(consistency, /\\.app #content \\.daily/);
-  assert.match(consistency, /var\\(--cb-card-bg/);
-  assert.doesNotMatch(consistency, /\\.app #content \\.tile\\s*\\{/,
+  assert.match(consistency, /\.app #content \.daily/);
+  assert.match(consistency, /var\(--cb-card-bg/);
+  assert.doesNotMatch(consistency, /\.app #content \.tile\s*\{/,
     'shared surface rules must not flatten feature-specific tile geometry');
 });
 
